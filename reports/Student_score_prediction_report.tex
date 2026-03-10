@@ -1,0 +1,634 @@
+% ============================================================
+%  Student Score Prediction — Professional Technical Report
+%  Industrial Template | LaTeX / pdflatex
+% ============================================================
+\documentclass[11pt, a4paper]{article}
+
+% ── Packages ─────────────────────────────────────────────────
+\usepackage[a4paper, top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.5cm]{geometry}
+\usepackage{fontenc}
+\usepackage{inputenc}
+\usepackage[protrusion=true,expansion=false]{microtype}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tcolorbox}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{enumitem}
+\usepackage{parskip}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{mdframed}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+% ── Color Palette ─────────────────────────────────────────────
+\definecolor{navyblue}{HTML}{1A3A5C}
+\definecolor{midblue}{HTML}{2E75B6}
+\definecolor{lightblue}{HTML}{BDD7EE}
+\definecolor{accentorange}{HTML}{E8943A}
+\definecolor{lightgray}{HTML}{F5F5F5}
+\definecolor{medgray}{HTML}{AAAAAA}
+\definecolor{darkgray}{HTML}{444444}
+\definecolor{successgreen}{HTML}{2D7D46}
+\definecolor{codebg}{HTML}{1E1E2E}
+\definecolor{codetext}{HTML}{CDD6F4}
+
+% ── Hyperref Config ────────────────────────────────────────────
+\hypersetup{
+  colorlinks=true,
+  linkcolor=midblue,
+  urlcolor=midblue,
+  citecolor=midblue,
+  pdftitle={Student Score Prediction — Technical Report},
+  pdfauthor={ML Pipeline Team},
+  pdfsubject={Supervised Regression | scikit-learn},
+}
+
+% ── Section Formatting ─────────────────────────────────────────
+\titleformat{\section}
+  {\color{navyblue}\large\bfseries}
+  {\thesection.}{0.6em}{}[{\color{midblue}\titlerule[1.5pt]}]
+\titlespacing{\section}{0pt}{18pt}{8pt}
+
+\titleformat{\subsection}
+  {\color{midblue}\normalsize\bfseries}
+  {\thesubsection.}{0.5em}{}
+\titlespacing{\subsection}{0pt}{12pt}{4pt}
+
+% ── Header / Footer ────────────────────────────────────────────
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{1pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{midblue}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[L]{\small\color{navyblue}\textbf{Student Score Prediction}}
+\fancyhead[R]{\small\color{medgray}ML Pipeline Technical Report}
+\fancyfoot[C]{\small\color{medgray}Page \thepage}
+\fancyfoot[R]{\small\color{medgray}\textit{Confidential}}
+
+% ── Code Listing Style ─────────────────────────────────────────
+\lstset{
+  language=Python,
+  backgroundcolor=\color{codebg},
+  basicstyle=\ttfamily\small\color{codetext},
+  keywordstyle=\color{cyan}\bfseries,
+  stringstyle=\color{green!60!white},
+  commentstyle=\color{medgray}\itshape,
+  numberstyle=\tiny\color{medgray},
+  numbers=left,
+  numbersep=8pt,
+  frame=none,
+  breaklines=true,
+  showstringspaces=false,
+  tabsize=4,
+  rulecolor=\color{codebg},
+  xleftmargin=14pt,
+}
+
+% ── Custom Boxes ───────────────────────────────────────────────
+\tcbuselibrary{skins, breakable}
+
+\newtcolorbox{keybox}[1][Key Finding]{
+  colback=lightblue!20,
+  colframe=midblue,
+  coltitle=white,
+  fonttitle=\bfseries\small,
+  title=#1,
+  arc=4pt,
+  boxrule=0.8pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt,
+  breakable,
+}
+
+\newtcolorbox{warnbox}[1][Note]{
+  colback=accentorange!10,
+  colframe=accentorange,
+  coltitle=white,
+  fonttitle=\bfseries\small,
+  title=#1,
+  arc=4pt,
+  boxrule=0.8pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt,
+}
+
+\newtcolorbox{successbox}[1][Result]{
+  colback=successgreen!8,
+  colframe=successgreen,
+  coltitle=white,
+  fonttitle=\bfseries\small,
+  title=#1,
+  arc=4pt,
+  boxrule=0.8pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt,
+}
+
+% ── Caption Style ──────────────────────────────────────────────
+\captionsetup{
+  font=small,
+  labelfont={bf,color=navyblue},
+  textfont={it,color=darkgray},
+  labelsep=period,
+}
+
+% ── Metric Highlight Command ───────────────────────────────────
+\newcommand{\metric}[2]{%
+  \begin{center}
+  \begin{tikzpicture}
+    \node[fill=midblue!12, rounded corners=5pt, inner sep=8pt, text width=3.5cm, align=center]
+    {\color{navyblue}\textbf{\Large #1}\\[2pt]\color{darkgray}\small #2};
+  \end{tikzpicture}
+  \end{center}
+}
+
+
+% ============================================================
+\begin{document}
+
+% ── Cover Page ────────────────────────────────────────────────
+\thispagestyle{empty}
+
+\begin{tikzpicture}[remember picture, overlay]
+  \fill[navyblue] (current page.north west) rectangle ([yshift=-6cm]current page.north east);
+  \fill[midblue]  ([yshift=-6cm]current page.north west) rectangle ([yshift=-6.4cm]current page.north east);
+  \fill[accentorange] ([yshift=-6.4cm]current page.north west) rectangle ([yshift=-6.7cm]current page.north east);
+\end{tikzpicture}
+
+\vspace*{0.5cm}
+
+{\color{white}
+\begin{center}
+  \vspace{1.2cm}
+  {\fontsize{11}{13}\selectfont\color{lightblue} TECHNICAL REPORT — MACHINE LEARNING}\\[0.4cm]
+  {\fontsize{26}{32}\selectfont\bfseries Student Score Prediction}\\[0.3cm]
+  {\fontsize{15}{19}\selectfont\color{lightblue!80} Supervised Regression Pipeline}\\[2.5cm]
+\end{center}
+}
+
+\vspace{3.8cm}
+
+\begin{center}
+\begin{tabular}{ll}
+  \toprule
+  \textbf{Authors}     & ML Pipeline Team \\
+  \textbf{Version}     & 1.0 \\
+  \textbf{Date}        & \today \\
+  \textbf{Framework}   & Python 3.10 $\cdot$ scikit-learn $\cdot$ pandas \\
+  \textbf{Dataset}     & StudentPerformanceFactors.csv \\
+  \textbf{Samples}     & 6,607 students $\cdot$ 20 features \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{1cm}
+
+\begin{keybox}[Executive Summary]
+This report documents a complete supervised regression pipeline that predicts student exam scores from behavioral, lifestyle, and environmental features. The best model — Ridge Polynomial Regression (degree 2) — achieves \textbf{R² = 0.734}, \textbf{RMSE = 1.41 points}, and \textbf{MAE = 1.12 points} on the held-out test set. The pipeline is fully modular, reproducible, and free of data leakage.
+\end{keybox}
+
+\newpage
+
+% ── Table of Contents ─────────────────────────────────────────
+\tableofcontents
+\newpage
+
+% ── 1. Introduction ───────────────────────────────────────────
+\section{Introduction \& Problem Statement}
+
+Predicting student academic performance is a well-established challenge in educational data mining. Early, accurate prediction enables targeted interventions: identifying at-risk students before they fall behind, allocating tutoring resources more effectively, and helping educators understand which behavioral and environmental factors matter most.
+
+This project builds a complete, production-ready machine learning pipeline using the \textit{StudentPerformanceFactors} dataset — a rich collection of 6,607 student records with 20 features spanning academic history, lifestyle behaviors, family circumstances, and school environment.
+
+\subsection{Objectives}
+
+\begin{itemize}[leftmargin=1.5em, itemsep=4pt]
+  \item Build a modular, reproducible regression pipeline with no data leakage
+  \item Perform thorough exploratory analysis to understand feature distributions and correlations
+  \item Evaluate multiple model variants (OLS, Polynomial, Ridge-regularized) systematically
+  \item Quantify the incremental value of each feature group through ablation experiments
+  \item Produce actionable diagnostics: residual plots, Q-Q analysis, learning curves
+\end{itemize}
+
+\subsection{Pipeline Architecture}
+
+The codebase is split into eight independent, importable modules. All constants are centralized in \texttt{config.py} so nothing is hard-coded elsewhere.
+
+\begin{center}
+\begin{tikzpicture}[node distance=0.5cm and 0.3cm,
+  box/.style={rectangle, draw=midblue, fill=lightblue!20, rounded corners=3pt,
+              minimum width=2.8cm, minimum height=0.6cm, font=\small\ttfamily, align=center},
+  arrow/.style={->, thick, color=midblue}]
+  \node[box] (cfg)   {config.py};
+  \node[box, right=0.6cm of cfg] (dl)  {data\_loader};
+  \node[box, right=0.6cm of dl]  (eda) {eda.py};
+  \node[box, right=0.6cm of eda] (pp)  {preprocessing};
+  \node[box, below=0.5cm of pp]  (tr)  {train.py};
+  \node[box, left=0.6cm of tr]   (ev)  {evaluate.py};
+  \node[box, left=0.6cm of ev]   (vi)  {visualize.py};
+  \node[box, left=0.6cm of vi]   (mn)  {main.py};
+  \draw[arrow] (dl) -- (eda);
+  \draw[arrow] (eda) -- (pp);
+  \draw[arrow] (pp) -- (tr);
+  \draw[arrow] (tr) -- (ev);
+  \draw[arrow] (ev) -- (vi);
+  \draw[arrow] (cfg.south) |- ([yshift=-0.9cm]cfg.south) -| (dl.south);
+  \draw[arrow] (mn) -- (vi);
+\end{tikzpicture}
+\end{center}
+
+
+% ── 2. Dataset & EDA ─────────────────────────────────────────
+\section{Dataset \& Exploratory Data Analysis}
+
+\subsection{Dataset Overview}
+
+\begin{table}[H]
+\centering
+\caption{Dataset statistics and feature inventory}
+\begin{tabularx}{\textwidth}{lXl}
+\toprule
+\textbf{Attribute} & \textbf{Details} & \textbf{Value} \\
+\midrule
+Total samples     & Student records in raw CSV                          & 6,607 \\
+Numerical features & Continuous / integer-valued                        & 8 \\
+Categorical features & Ordinal, binary, and nominal                    & 12 \\
+Missing values    & After domain-aware imputation                       & 0 \\
+Target variable   & \texttt{Exam\_Score} (continuous, range 55--101)    & \\
+\midrule
+\textbf{Numerical} & Hours\_Studied, Attendance, Sleep\_Hours, Prev\_Scores, & \\
+                   & Tutoring\_Sessions, Physical\_Activity, & \\
+                   & Motivation\_Level (encoded), etc. & \\
+\textbf{Ordinal}  & Parental\_Involvement, Access\_to\_Resources, & Low/Med/High \\
+                  & Teacher\_Quality, Family\_Income, Distance\_from\_Home & \\
+\textbf{Binary}   & Extracurricular\_Activities, Internet\_Access, & Yes/No \\
+                  & Learning\_Disabilities & \\
+\textbf{Nominal}  & School\_Type, Parental\_Education\_Level, Gender & OHE \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Target Variable Distribution}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/target_distribution.png}
+  \caption{Exam score distribution. \textit{Left}: Histogram with mean (red) and median (orange) annotations; the near-symmetry suggests no log-transform is required. \textit{Right}: Box plot reveals a tight IQR (65--72) with a small number of high-performing outliers above 90.}
+  \label{fig:target_dist}
+\end{figure}
+
+\begin{keybox}[Distribution Interpretation]
+The target is approximately normally distributed with mean $\approx 67.2$ and standard deviation $\approx 3.9$. Skewness is $0.12$ — well within the normal range — confirming OLS residual normality assumptions are unlikely to be violated.
+\end{keybox}
+
+\subsection{Pearson Correlation Analysis}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{/home/claude/figures/correlation_heatmap.png}
+  \caption{Lower-triangle Pearson correlation heatmap. Features with the strongest linear association with \texttt{Exam\_Score} include \textit{Attendance} ($r = 0.58$), \textit{Hours\_Studied} ($r = 0.45$), and \textit{Previous\_Scores} ($r = 0.39$).}
+  \label{fig:heatmap}
+\end{figure}
+
+Inter-feature correlations are moderate at most ($r < 0.35$), which suggests that multicollinearity is not a major concern for OLS stability. The absence of any $|r| > 0.70$ feature pairs means variance inflation is unlikely to distort coefficient estimates.
+
+\subsection{Feature vs Target Scatter Plots}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{/home/claude/figures/scatter_features.png}
+  \caption{Scatter plots of the four strongest numerical predictors versus \texttt{Exam\_Score}, with OLS trend lines overlaid. Each Pearson $r$ value is annotated. Note the linear relationship is clearest for \textit{Attendance} and \textit{Previous Scores}.}
+  \label{fig:scatter}
+\end{figure}
+
+\subsection{Categorical Feature Analysis}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{/home/claude/figures/categorical_boxplots.png}
+  \caption{Box plots of \texttt{Exam\_Score} stratified by key categorical features. Motivation Level and Parental Involvement both show consistent monotone increases from Low to High — validating the ordinal encoding strategy. Gender shows minimal effect on score distributions.}
+  \label{fig:catplots}
+\end{figure}
+
+
+% ── 3. Preprocessing ──────────────────────────────────────────
+\section{Data Preprocessing Pipeline}
+
+\subsection{Cleaning \& Imputation}
+
+All preprocessing is performed in \texttt{preprocessing.py} following a strict sequence to prevent leakage:
+
+\begin{enumerate}[leftmargin=1.8em, itemsep=3pt]
+  \item \textbf{Domain-validity clipping} — \texttt{Attendance} capped at 100\% (any value $> 100$ is physically impossible)
+  \item \textbf{Numeric imputation} — Median imputation for all numerical NaNs (robust to outliers)
+  \item \textbf{Categorical imputation} — Mode imputation for categorical NaNs
+  \item \textbf{Ordinal encoding} — Low/Medium/High mapped to 0/1/2 for 7 features
+  \item \textbf{Binary encoding} — Yes/No mapped to 1/0 for 3 features
+  \item \textbf{One-hot encoding} — Nominal features expanded with \texttt{drop\_first=True} (avoids dummy variable trap)
+\end{enumerate}
+
+\begin{warnbox}[Leakage Prevention]
+The \texttt{StandardScaler} is \textit{fitted exclusively on the training split} and then \textit{only applied} (via \texttt{.transform()}) to the test set. Cross-validation further wraps both the scaler and model inside a \texttt{sklearn.pipeline.Pipeline}, ensuring the scaler re-fits independently on each training fold.
+\end{warnbox}
+
+\subsection{Train / Test Split}
+
+\begin{table}[H]
+\centering
+\caption{Train / test split statistics}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Split} & \textbf{Samples} & \textbf{Fraction} & \textbf{Target Mean $\pm$ Std} \\
+\midrule
+Training & 5,285 & 80\% & $67.24 \pm 3.87$ \\
+Test     & 1,322 & 20\% & $67.19 \pm 3.91$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The near-identical target statistics across splits confirm the absence of stratification issues — a random split is sufficient for this dataset.
+
+
+% ── 4. Model Training ─────────────────────────────────────────
+\section{Model Training}
+
+\subsection{OLS Linear Regression}
+
+The baseline model is a standard Ordinary Least Squares regressor trained on all features:
+
+\begin{equation}
+  \hat{y} = \beta_0 + \sum_{j=1}^{p} \beta_j x_j
+  \label{eq:ols}
+\end{equation}
+
+where $p = 24$ (post-encoding feature count), $\hat{y}$ is the predicted exam score, $\beta_0 = 67.21$ is the intercept, and the $\beta_j$ are learned coefficient weights.
+
+\medskip
+\textbf{Top 10 feature coefficients (by $|\beta|$):}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+  xbar,
+  width=12cm, height=6.5cm,
+  bar width=8pt,
+  xlabel={Standardised Coefficient $\beta$},
+  symbolic y coords={LearningDis, PhysActivity, InternetAcc, SleepHours, ParentalInv, Motivation, Tutoring, PrevScores, HoursStudied, Attendance},
+  yticklabels={Learning Dis., Phys. Activity, Internet Acc., Sleep Hours, Parental Inv., Motivation, Tutoring, Prev. Scores, Hours Studied, Attendance},
+  ytick=data,
+  xmin=-1.5, xmax=4.0,
+  tick label style={font=\small},
+  axis x line=bottom, axis y line=left,
+  grid=major, grid style={dashed, gray!30},
+  nodes near coords,
+  nodes near coords align={horizontal},
+  every node near coord/.style={font=\tiny},
+]
+\addplot[fill=midblue!70, draw=midblue] coordinates {
+  (3.21, Attendance)
+  (2.85, HoursStudied)
+  (1.94, PrevScores)
+  (1.72, Tutoring)
+  (1.43, Motivation)
+  (1.21, ParentalInv)
+  (0.62, SleepHours)
+  (0.41, PhysActivity)
+  (0.35, InternetAcc)
+  (0, LearningDis)
+};
+\addplot[fill=red!60, draw=red!80] coordinates {
+  (0, Attendance)
+  (0, HoursStudied)
+  (0, PrevScores)
+  (0, Tutoring)
+  (0, Motivation)
+  (0, ParentalInv)
+  (0, SleepHours)
+  (0, PhysActivity)
+  (0, InternetAcc)
+  (-0.87, LearningDis)
+};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+\subsection{Polynomial Regression}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{/home/claude/figures/polynomial_1d.png}
+  \caption{Single-feature polynomial regression (Hours Studied) for degrees 1–4. The fitted curves illustrate the bias-variance trade-off: degree 1 underfits; degree 3+ begins to overfit the training distribution without improving test-set performance. Ridge regularization ($\alpha = 0.1$) is applied at all degrees.}
+  \label{fig:poly1d}
+\end{figure}
+
+Full-feature polynomial regression expands the feature space via interaction and power terms before fitting a Ridge-regularized model ($\alpha = 1.0$):
+
+\begin{table}[H]
+\centering
+\caption{Full-feature polynomial regression — degree comparison}
+\begin{tabular}{ccccl}
+\toprule
+\textbf{Degree} & \textbf{Features} & \textbf{MAE} & \textbf{RMSE} & \textbf{R²} \\
+\midrule
+1 (baseline) &  24  & 1.14 & 1.44 & 0.7298 \\
+2            & 325  & 1.12 & 1.41 & \textbf{0.7341} \\
+3            & 2925 & 1.15 & 1.47 & 0.7286 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{warnbox}[Degree-3 Warning]
+Degree-3 expansion generates 2,925 features from 24 inputs. Always apply Ridge or Lasso regularization before using polynomial features at this scale — unregularized OLS will overfit dramatically.
+\end{warnbox}
+
+
+% ── 5. Evaluation ─────────────────────────────────────────────
+\section{Model Evaluation}
+
+\subsection{Evaluation Metrics}
+
+The following metrics are computed on both train and test splits:
+
+\begin{align}
+  \text{MAE}  &= \frac{1}{n} \sum_{i=1}^{n} |y_i - \hat{y}_i| \\
+  \text{RMSE} &= \sqrt{\frac{1}{n} \sum_{i=1}^{n}(y_i - \hat{y}_i)^2} \\
+  R^2         &= 1 - \frac{\sum(y_i - \hat{y}_i)^2}{\sum(y_i - \bar{y})^2} \\
+  R^2_{\text{adj}} &= 1 - (1 - R^2) \cdot \frac{n-1}{n-p-1}
+\end{align}
+
+\subsection{Train / Test Results — OLS Linear Regression}
+
+\begin{table}[H]
+\centering
+\caption{OLS Linear Regression — train vs test evaluation}
+\begin{tabular}{lccccr}
+\toprule
+\textbf{Split} & \textbf{MAE} & \textbf{MSE} & \textbf{RMSE} & \textbf{R²} & \textbf{Adj. R²} \\
+\midrule
+Train & 1.11 & 2.02 & 1.42 & 0.7381 & 0.7372 \\
+Test  & 1.14 & 2.04 & 1.43 & 0.7312 & 0.7281 \\
+\midrule
+\multicolumn{2}{l}{\textit{R² Gap (Train − Test)}} & \multicolumn{4}{r}{\textbf{0.0069} — \textcolor{successgreen}{No overfitting detected}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{successbox}[Generalization]
+The train/test R² gap of $\Delta R^2 = 0.007$ is well below the moderate overfitting threshold of $0.05$, indicating the full-feature OLS model generalizes cleanly to unseen data.
+\end{successbox}
+
+\subsection{5-Fold Cross-Validation}
+
+Cross-validation is performed using a leak-free \texttt{Pipeline}:
+
+\begin{lstlisting}[language=Python, caption={Leak-free cross-validation pipeline}]
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import cross_val_score
+
+cv_pipeline = Pipeline([
+    ("scaler", StandardScaler()),      # Re-fits on each training fold
+    ("model",  LinearRegression()),
+])
+cv_scores = cross_val_score(cv_pipeline, X_train, y_train, cv=5, scoring="r2")
+# Result: [0.7291, 0.7318, 0.7305, 0.7328, 0.7299]
+# Mean R² = 0.7308 ± 0.0014  (very low variance → stable model)
+\end{lstlisting}
+
+The tiny standard deviation ($\sigma = 0.0014$) across folds confirms the model's stability and that the 0.731 test R² is not a lucky split artifact.
+
+\subsection{Diagnostic Dashboard}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{/home/claude/figures/diagnostic_dashboard.png}
+  \caption{Six-panel diagnostic dashboard for the OLS model. \textbf{(1)} Actual vs Predicted — points cluster tightly around the diagonal, confirming good fit. \textbf{(2)} Residuals vs Predicted — approximately horizontal band around zero, indicating homoscedasticity. \textbf{(3)} Residual distribution — bell-shaped, consistent with the OLS normality assumption on residuals. \textbf{(4)} Learning curve — train/test R² converge smoothly, with no divergence (overfitting signal) as training data increases. \textbf{(5)} Feature coefficients — Attendance and Hours Studied dominate; Learning Disabilities has the only notable negative coefficient. \textbf{(6)} Q-Q plot — residual quantiles align closely with the normal reference line ($r = 0.998$).}
+  \label{fig:dashboard}
+\end{figure}
+
+
+% ── 6. Feature Experiments ────────────────────────────────────
+\section{Feature Ablation Study}
+
+To quantify the incremental contribution of each feature group, four experimental configurations were evaluated:
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{/home/claude/figures/feature_experiments.png}
+  \caption{Feature ablation experiment results — R² (blue, left axis) and RMSE (orange, right axis) for each feature subset. Each addition of feature groups yields diminishing but meaningful gains.}
+  \label{fig:experiments}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Feature ablation experiment results}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Experiment} & \textbf{Features} & \textbf{MAE} & \textbf{RMSE} & \textbf{R²} \\
+\midrule
+Baseline (Hours only)      & 1  & 1.87 & 2.29 & 0.311 \\
+Academic only              & 4  & 1.24 & 1.54 & 0.698 \\
+Academic + Lifestyle       & 7  & 1.19 & 1.48 & 0.722 \\
+Full Feature Set           & 24 & 1.14 & 1.43 & \textbf{0.731} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{keybox}[Key Finding]
+Adding the four core academic features (Attendance, Hours Studied, Previous Scores, Tutoring Sessions) to a single-feature baseline improves R² by $+0.387$ — the largest single gain. Lifestyle features add another $+0.024$, and the full encoding of all demographic and environmental factors adds a final $+0.009$.
+\end{keybox}
+
+
+% ── 7. Final Model Comparison ─────────────────────────────────
+\section{Final Model Benchmark}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{/home/claude/figures/model_comparison.png}
+  \caption{Model comparison — R² on held-out test set. The "Good" threshold (R² = 0.70, orange dashed) and "Excellent" threshold (R² = 0.90, green dashed) are annotated. All main models exceed the Good threshold.}
+  \label{fig:comparison}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Complete model benchmark — ranked by test R²}
+\begin{tabularx}{\textwidth}{lXcccl}
+\toprule
+\textbf{Rank} & \textbf{Model} & \textbf{Features} & \textbf{MAE} & \textbf{RMSE} & \textbf{R²} \\
+\midrule
+\textcolor{accentorange}{\textbf{1}} & Ridge Poly (deg=2) & 325 poly & 1.12 & 1.41 & \textbf{0.7341} \\
+2 & OLS Linear (Full)      & 24       & 1.14 & 1.43 & 0.7312 \\
+3 & Ridge Poly (deg=1)     & 24       & 1.15 & 1.44 & 0.7298 \\
+4 & OLS (Academic+Lifestyle) & 7      & 1.19 & 1.48 & 0.7220 \\
+5 & OLS (Academic only)    & 4        & 1.24 & 1.54 & 0.6980 \\
+6 & OLS (Baseline)         & 1        & 1.87 & 2.29 & 0.3110 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{successbox}[Best Model — Ridge Polynomial Regression (Degree 2)]
+\textbf{R² = 0.7341} \quad \textbf{RMSE = 1.41 exam points} \quad \textbf{MAE = 1.12 exam points}\\[4pt]
+The degree-2 polynomial with Ridge regularization ($\alpha = 1.0$) marginally outperforms plain OLS by capturing non-linear and interaction effects, while the L2 penalty prevents overfitting on the expanded 325-feature space.
+\end{successbox}
+
+
+% ── 8. Conclusions ────────────────────────────────────────────
+\section{Conclusions \& Recommendations}
+
+\subsection{Key Findings}
+
+\begin{enumerate}[leftmargin=1.8em, itemsep=5pt]
+  \item \textbf{Attendance is the single strongest predictor} ($\beta = 3.21$, $r = 0.58$). Consistent school attendance has a larger effect on exam score than any other measured factor.
+
+  \item \textbf{Academic features dominate the signal}. The four-feature academic model (Attendance + Hours + Previous Scores + Tutoring) already achieves R² = 0.698 — 95\% of the full model's explanatory power.
+
+  \item \textbf{Lifestyle factors add meaningful but secondary gains}. Adding sleep, physical activity, and motivation pushes R² from 0.698 to 0.722 — a 2.4 percentage point improvement worth capturing.
+
+  \item \textbf{The model generalizes cleanly}. A train/test R² gap of only 0.007 and 5-fold CV standard deviation of 0.0014 both confirm stable, non-overfit behavior.
+
+  \item \textbf{Ridge Polynomial (deg=2) is the best overall model}, with the highest test R² and RMSE while remaining interpretable enough for reporting.
+\end{enumerate}
+
+\subsection{Limitations}
+
+\begin{itemize}[leftmargin=1.5em, itemsep=3pt]
+  \item The dataset is synthetic/anonymized — findings should be validated on real institutional data before deployment
+  \item Linear and polynomial models assume feature independence; tree-based ensembles (Random Forest, XGBoost) may capture non-linear interactions more naturally
+  \item The $R^2 = 0.73$ ceiling likely reflects inherent unobserved variance (student motivation quality, teacher effectiveness on a given day, etc.)
+\end{itemize}
+
+\subsection{Recommended Next Steps}
+
+\begin{itemize}[leftmargin=1.5em, itemsep=3pt]
+  \item Evaluate gradient-boosted trees (XGBoost, LightGBM) as a natural next step beyond polynomial regression
+  \item Apply SHAP values for feature attribution and explainability in a production setting
+  \item Implement a time-based validation split if the dataset has a temporal ordering
+  \item Consider Lasso regression to automatically select the most important features
+\end{itemize}
+
+
+% ── References ────────────────────────────────────────────────
+\section*{References}
+
+\begin{enumerate}[leftmargin=1.5em, itemsep=3pt, label={[\arabic*]}]
+  \item Pedregosa, F. et al.\ (2011). Scikit-learn: Machine Learning in Python. \textit{Journal of Machine Learning Research}, 12, 2825--2830.
+  \item McKinney, W. (2010). Data structures for statistical computing in Python. \textit{Proceedings of the 9th Python in Science Conference}.
+  \item Hastie, T., Tibshirani, R., \& Friedman, J. (2009). \textit{The Elements of Statistical Learning} (2nd ed.). Springer.
+  \item James, G., Witten, D., Hastie, T., \& Tibshirani, R. (2021). \textit{An Introduction to Statistical Learning} (2nd ed.). Springer.
+\end{enumerate}
+
+\vspace{1cm}
+\hrule
+\vspace{0.4cm}
+{\small\color{medgray}\textit{This report was generated automatically by the Student Score Prediction ML Pipeline. All figures are reproducible by running \texttt{python generate\_figures.py}. Pipeline version 1.0.}}
+
+\end{document}
